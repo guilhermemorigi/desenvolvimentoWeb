@@ -1,0 +1,182 @@
+<ng-container *ngIf="event">
+  <div class="page-header">
+    <div class="container">
+      <a [routerLink]="['/eventos', event.id]" class="back-link"
+        >← Voltar para o Evento</a
+      >
+      <h1>Participantes</h1>
+      <p>{{ event.title }}</p>
+    </div>
+  </div>
+
+  <div class="container page-content">
+    <div class="stats-row">
+      <div class="stat-pill total">
+        <span>{{ participants.length }}</span> Total
+      </div>
+      <div class="stat-pill confirmed">
+        <span>{{ counts.confirmed }}</span> Confirmados
+      </div>
+      <div class="stat-pill pending">
+        <span>{{ counts.pending }}</span> Pendentes
+      </div>
+      <div class="stat-pill cancelled">
+        <span>{{ counts.cancelled }}</span> Cancelados
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span>🔍</span>
+        <input
+          type="text"
+          placeholder="Buscar por nome ou e-mail..."
+          [(ngModel)]="search"
+          (ngModelChange)="applyFilters()"
+        />
+      </div>
+
+      <select
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="applyFilters()"
+        class="filter-select"
+      >
+        <option value="">Todos os status</option>
+        <option value="confirmed">Confirmados</option>
+        <option value="pending">Pendentes</option>
+        <option value="cancelled">Cancelados</option>
+      </select>
+
+      <button (click)="showForm = !showForm" class="btn btn-primary">
+        {{ showForm ? "Cancelar" : "+ Adicionar Participante" }}
+      </button>
+    </div>
+
+    <div class="register-form" *ngIf="showForm">
+      <h3>Adicionar Participante</h3>
+      <form [formGroup]="registerForm" (ngSubmit)="submitRegister()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nome *</label>
+            <input
+              type="text"
+              formControlName="name"
+              placeholder="Nome completo"
+              [class.error]="formSubmitted && rf['name'].errors"
+            />
+          </div>
+          <div class="form-group">
+            <label>E-mail *</label>
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="email@exemplo.com"
+              [class.error]="formSubmitted && rf['email'].errors"
+            />
+          </div>
+          <div class="form-group">
+            <label>Telefone *</label>
+            <input
+              type="tel"
+              formControlName="phone"
+              placeholder="(11) 99999-9999"
+              [class.error]="formSubmitted && rf['phone'].errors"
+            />
+          </div>
+        </div>
+        <div class="form-footer">
+          <button type="submit" class="btn btn-primary">Adicionar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="table-wrapper" *ngIf="filtered.length > 0; else empty">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Participante</th>
+            <th>Telefone</th>
+            <th>Inscrição</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of filtered; let i = index">
+            <td class="td-num">{{ i + 1 }}</td>
+            <td class="td-participant">
+              <div class="avatar">{{ p.name.charAt(0) }}</div>
+              <div>
+                <div class="p-name">{{ p.name }}</div>
+                <div class="p-email">{{ p.email }}</div>
+              </div>
+            </td>
+            <td>{{ p.phone }}</td>
+            <td>{{ p.registeredAt | date: "dd/MM/yyyy" }}</td>
+            <td>
+              <span class="status-badge status-{{ p.status }}">
+                {{
+                  p.status === "confirmed"
+                    ? "Confirmado"
+                    : p.status === "pending"
+                      ? "Pendente"
+                      : "Cancelado"
+                }}
+              </span>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button
+                  *ngIf="p.status !== 'confirmed'"
+                  (click)="updateStatus(p.id, 'confirmed')"
+                  class="action-btn confirm"
+                  title="Confirmar"
+                >
+                  ✓
+                </button>
+                <button
+                  *ngIf="p.status !== 'pending'"
+                  (click)="updateStatus(p.id, 'pending')"
+                  class="action-btn pending"
+                  title="Pendente"
+                >
+                  ⏳
+                </button>
+                <button
+                  *ngIf="p.status !== 'cancelled'"
+                  (click)="updateStatus(p.id, 'cancelled')"
+                  class="action-btn cancel"
+                  title="Cancelar"
+                >
+                  ✕
+                </button>
+                <button
+                  (click)="remove(p.id, p.name)"
+                  class="action-btn remove"
+                  title="Remover"
+                >
+                  🗑
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #empty>
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <h3>Nenhum participante encontrado</h3>
+        <p>
+          {{
+            participants.length === 0
+              ? "Ainda não há inscrições neste evento."
+              : "Nenhum resultado para os filtros aplicados."
+          }}
+        </p>
+      </div>
+    </ng-template>
+  </div>
+</ng-container>

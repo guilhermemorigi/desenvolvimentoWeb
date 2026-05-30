@@ -1,0 +1,146 @@
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-badge">Plataforma de Eventos</span>
+    <h1>Crie e gerencie eventos <span class="highlight">incríveis</span></h1>
+    <p>
+      Organize seus eventos, gerencie participantes e conecte pessoas em
+      experiências memoráveis.
+    </p>
+    <div class="hero-actions">
+      <a routerLink="/eventos/novo" class="btn btn-primary">Criar Evento</a>
+      <a routerLink="/eventos" class="btn btn-outline">Ver Eventos</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card">
+      <div class="card-header">
+        <span class="badge badge-tech">Tecnologia</span>
+        <span class="badge-status">Em breve</span>
+      </div>
+      <h3>Angular Summit 2026</h3>
+      <p>📅 15 de Junho, 2026</p>
+      <p>📍 São Paulo, SP</p>
+      <div class="card-progress">
+        <div class="progress-label">
+          <span>342 inscritos</span>
+          <span>500 vagas</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 68%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Eventos Cadastrados</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🚀</div>
+        <div class="stat-value">{{ stats.upcoming }}</div>
+        <div class="stat-label">Eventos em Breve</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ stats.participants }}</div>
+        <div class="stat-label">Participantes Inscritos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏷️</div>
+        <div class="stat-value">{{ stats.categories }}</div>
+        <div class="stat-label">Categorias Ativas</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="featured">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Próximos Eventos</h2>
+        <p>Confira os eventos mais aguardados</p>
+      </div>
+      <a routerLink="/eventos" class="btn btn-outline">Ver todos</a>
+    </div>
+
+    <div class="events-grid">
+      <div class="event-card" *ngFor="let event of featuredEvents">
+        <div class="event-card-header">
+          <span class="category-badge cat-{{ event.category }}">
+            {{ categoryLabels[event.category] }}
+          </span>
+          <span class="price" [class.free]="event.price === 0">
+            {{ event.price === 0 ? "Gratuito" : "R$ " + event.price }}
+          </span>
+        </div>
+
+        <h3>{{ event.title }}</h3>
+        <p class="event-desc">{{ event.description | slice: 0 : 100 }}...</p>
+
+        <div class="event-meta">
+          <span>📅 {{ event.date | date: "dd/MM/yyyy" }}</span>
+          <span>🕐 {{ event.time }}</span>
+          <span>📍 {{ event.location }}</span>
+        </div>
+
+        <div class="occupancy">
+          <div class="occupancy-label">
+            <span>{{ event.registeredCount }} inscritos</span>
+            <span>{{ occupancyPercent(event) }}%</span>
+          </div>
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              [style.width.%]="occupancyPercent(event)"
+              [class.warning]="occupancyPercent(event) >= 80"
+              [class.danger]="occupancyPercent(event) >= 95"
+            ></div>
+          </div>
+        </div>
+
+        <a
+          [routerLink]="['/eventos', event.id]"
+          class="btn btn-primary btn-full"
+          >Ver Detalhes</a
+        >
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="categories-section">
+  <div class="container">
+    <div class="section-header center">
+      <h2>Explore por Categoria</h2>
+      <p>Encontre eventos do seu interesse</p>
+    </div>
+    <div class="categories-grid">
+      <a
+        *ngFor="let cat of categories"
+        routerLink="/eventos"
+        [queryParams]="{ categoria: cat.key }"
+        class="category-card"
+      >
+        <span class="cat-icon">{{ cat.icon }}</span>
+        <span>{{ cat.label }}</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <div class="cta-box">
+      <h2>Pronto para criar seu evento?</h2>
+      <p>Cadastre seu evento em minutos e alcance milhares de participantes.</p>
+      <a routerLink="/eventos/novo" class="btn btn-white">Começar agora</a>
+    </div>
+  </div>
+</section>

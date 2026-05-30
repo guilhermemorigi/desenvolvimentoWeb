@@ -1,0 +1,136 @@
+<div class="page-header">
+  <div class="container">
+    <h1>Eventos</h1>
+    <p>{{ filteredEvents.length }} evento(s) encontrado(s)</p>
+    <a routerLink="/eventos/novo" class="btn btn-primary">+ Criar Evento</a>
+  </div>
+</div>
+
+<div class="container page-content">
+  <div class="filters">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        placeholder="Buscar por título, local ou organizador..."
+        [(ngModel)]="search"
+        (ngModelChange)="applyFilters()"
+        class="search-input"
+      />
+    </div>
+
+    <select
+      [(ngModel)]="selectedCategory"
+      (ngModelChange)="applyFilters()"
+      class="filter-select"
+    >
+      <option value="">Todas as categorias</option>
+      <option *ngFor="let cat of categories" [value]="cat.key">
+        {{ cat.label }}
+      </option>
+    </select>
+
+    <select
+      [(ngModel)]="selectedStatus"
+      (ngModelChange)="applyFilters()"
+      class="filter-select"
+    >
+      <option value="">Todos os status</option>
+      <option *ngFor="let s of statuses" [value]="s.key">{{ s.label }}</option>
+    </select>
+
+    <button
+      *ngIf="search || selectedCategory || selectedStatus"
+      (click)="clearFilters()"
+      class="btn-clear"
+    >
+      ✕ Limpar filtros
+    </button>
+  </div>
+
+  <div class="events-grid" *ngIf="filteredEvents.length > 0; else empty">
+    <div class="event-card" *ngFor="let event of filteredEvents">
+      <div class="card-top">
+        <span class="category-badge cat-{{ event.category }}">{{
+          categoryLabels[event.category]
+        }}</span>
+        <span class="status-badge status-{{ event.status }}">{{
+          statusLabels[event.status]
+        }}</span>
+      </div>
+
+      <h3>{{ event.title }}</h3>
+      <p class="event-desc">{{ event.description | slice: 0 : 110 }}...</p>
+
+      <div class="event-meta">
+        <div class="meta-item">
+          <span class="meta-icon">📅</span>
+          <span>{{ event.date | date: "dd/MM/yyyy" }} às {{ event.time }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-icon">📍</span>
+          <span>{{ event.location }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-icon">👤</span>
+          <span>{{ event.organizer }}</span>
+        </div>
+      </div>
+
+      <div class="occupancy">
+        <div class="occupancy-label">
+          <span>{{ event.registeredCount }} / {{ event.capacity }} vagas</span>
+          <span
+            [class.text-warning]="occupancyPercent(event) >= 80"
+            [class.text-danger]="occupancyPercent(event) >= 95"
+          >
+            {{ occupancyPercent(event) }}%
+          </span>
+        </div>
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="occupancyPercent(event)"
+            [class.warning]="occupancyPercent(event) >= 80"
+            [class.danger]="occupancyPercent(event) >= 95"
+          ></div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span class="price" [class.free]="event.price === 0">
+          {{ event.price === 0 ? "Gratuito" : "R$ " + event.price }}
+        </span>
+        <div class="card-actions">
+          <a
+            [routerLink]="['/eventos', event.id]"
+            class="btn btn-sm btn-primary"
+            >Ver</a
+          >
+          <a
+            [routerLink]="['/eventos', event.id, 'editar']"
+            class="btn btn-sm btn-outline"
+            >Editar</a
+          >
+          <button
+            (click)="deleteEvent(event.id, event.title)"
+            class="btn btn-sm btn-danger"
+          >
+            Excluir
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #empty>
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <h3>Nenhum evento encontrado</h3>
+      <p>Tente ajustar os filtros ou crie um novo evento.</p>
+      <a routerLink="/eventos/novo" class="btn btn-primary"
+        >Criar primeiro evento</a
+      >
+    </div>
+  </ng-template>
+</div>

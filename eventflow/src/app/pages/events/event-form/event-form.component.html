@@ -1,0 +1,201 @@
+<div class="page-header">
+  <div class="container">
+    <a routerLink="/eventos" class="back-link">← Voltar para Eventos</a>
+    <h1>{{ isEdit ? "Editar Evento" : "Novo Evento" }}</h1>
+  </div>
+</div>
+
+<div class="container page-content">
+  <div class="form-card">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-section">
+        <h2>Informações Básicas</h2>
+
+        <div class="form-group">
+          <label for="title">Título do Evento *</label>
+          <input
+            id="title"
+            type="text"
+            formControlName="title"
+            placeholder="Nome do evento"
+            [class.error]="submitted && f['title'].errors"
+          />
+          <span
+            class="error-msg"
+            *ngIf="submitted && f['title'].errors?.['required']"
+            >Título é obrigatório</span
+          >
+          <span
+            class="error-msg"
+            *ngIf="submitted && f['title'].errors?.['minlength']"
+            >Mínimo 3 caracteres</span
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="description">Descrição *</label>
+          <textarea
+            id="description"
+            formControlName="description"
+            rows="4"
+            placeholder="Descreva o evento, o que os participantes vão aprender/vivenciar..."
+            [class.error]="submitted && f['description'].errors"
+          ></textarea>
+          <span
+            class="error-msg"
+            *ngIf="submitted && f['description'].errors?.['required']"
+            >Descrição é obrigatória</span
+          >
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="category">Categoria *</label>
+            <select id="category" formControlName="category">
+              <option *ngFor="let cat of categories" [value]="cat.key">
+                {{ cat.label }}
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="status">Status *</label>
+            <select id="status" formControlName="status">
+              <option value="upcoming">Em breve</option>
+              <option value="ongoing">Em andamento</option>
+              <option value="completed">Concluído</option>
+              <option value="cancelled">Cancelado</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2>Data e Horário</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="date">Data *</label>
+            <input
+              id="date"
+              type="date"
+              formControlName="date"
+              [class.error]="submitted && f['date'].errors"
+            />
+            <span
+              class="error-msg"
+              *ngIf="submitted && f['date'].errors?.['required']"
+              >Data é obrigatória</span
+            >
+          </div>
+          <div class="form-group">
+            <label for="time">Horário *</label>
+            <input
+              id="time"
+              type="time"
+              formControlName="time"
+              [class.error]="submitted && f['time'].errors"
+            />
+            <span
+              class="error-msg"
+              *ngIf="submitted && f['time'].errors?.['required']"
+              >Horário é obrigatório</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2>Local</h2>
+        <div class="form-group">
+          <label for="location">Nome do Local *</label>
+          <input
+            id="location"
+            type="text"
+            formControlName="location"
+            placeholder="Ex: Centro de Convenções Anhembi"
+            [class.error]="submitted && f['location'].errors"
+          />
+          <span
+            class="error-msg"
+            *ngIf="submitted && f['location'].errors?.['required']"
+            >Local é obrigatório</span
+          >
+        </div>
+        <div class="form-group">
+          <label for="address">Endereço completo *</label>
+          <input
+            id="address"
+            type="text"
+            formControlName="address"
+            placeholder="Rua, número, bairro, cidade - Estado"
+            [class.error]="submitted && f['address'].errors"
+          />
+          <span
+            class="error-msg"
+            *ngIf="submitted && f['address'].errors?.['required']"
+            >Endereço é obrigatório</span
+          >
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2>Capacidade e Preço</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="capacity">Capacidade máxima *</label>
+            <input
+              id="capacity"
+              type="number"
+              formControlName="capacity"
+              min="1"
+              [class.error]="submitted && f['capacity'].errors"
+            />
+            <span class="error-msg" *ngIf="submitted && f['capacity'].errors"
+              >Informe uma capacidade válida</span
+            >
+          </div>
+          <div class="form-group">
+            <label for="price">Preço (R$) *</label>
+            <input
+              id="price"
+              type="number"
+              formControlName="price"
+              min="0"
+              step="0.01"
+              placeholder="0 para gratuito"
+              [class.error]="submitted && f['price'].errors"
+            />
+            <span class="error-msg" *ngIf="submitted && f['price'].errors"
+              >Informe um preço válido</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2>Organizador</h2>
+        <div class="form-group">
+          <label for="organizer">Nome do organizador / empresa *</label>
+          <input
+            id="organizer"
+            type="text"
+            formControlName="organizer"
+            placeholder="Ex: Tech Community Brasil"
+            [class.error]="submitted && f['organizer'].errors"
+          />
+          <span
+            class="error-msg"
+            *ngIf="submitted && f['organizer'].errors?.['required']"
+            >Organizador é obrigatório</span
+          >
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/eventos" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">
+          {{ isEdit ? "Salvar Alterações" : "Criar Evento" }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

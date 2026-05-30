@@ -1,0 +1,223 @@
+<ng-container *ngIf="event">
+  <div class="page-header">
+    <div class="container">
+      <a routerLink="/eventos" class="back-link">← Voltar para Eventos</a>
+      <div class="header-top">
+        <div class="badges">
+          <span class="category-badge cat-{{ event.category }}">{{
+            categoryLabels[event.category]
+          }}</span>
+          <span class="status-badge status-{{ event.status }}">{{
+            statusLabels[event.status]
+          }}</span>
+        </div>
+        <div class="admin-actions">
+          <a
+            [routerLink]="['/eventos', event.id, 'editar']"
+            class="btn btn-sm btn-white-outline"
+            >Editar</a
+          >
+          <button (click)="deleteEvent()" class="btn btn-sm btn-danger-outline">
+            Excluir
+          </button>
+        </div>
+      </div>
+      <h1>{{ event.title }}</h1>
+      <p class="organizer">
+        por <strong>{{ event.organizer }}</strong>
+      </p>
+    </div>
+  </div>
+
+  <div class="container page-content">
+    <div class="detail-layout">
+      <div class="detail-main">
+        <div class="detail-card">
+          <h2>Sobre o evento</h2>
+          <p>{{ event.description }}</p>
+        </div>
+
+        <div class="detail-card" *ngIf="participants.length > 0">
+          <div class="card-row">
+            <h2>Participantes Recentes</h2>
+            <a
+              [routerLink]="['/eventos', event.id, 'participantes']"
+              class="link-all"
+            >
+              Ver todos ({{ participants.length }})
+            </a>
+          </div>
+          <div class="participants-preview">
+            <div
+              class="participant-item"
+              *ngFor="let p of participants | slice: 0 : 5"
+            >
+              <div class="avatar">{{ p.name.charAt(0) }}</div>
+              <div class="p-info">
+                <span class="p-name">{{ p.name }}</span>
+                <span class="p-email">{{ p.email }}</span>
+              </div>
+              <span class="status-badge status-{{ p.status }} sm">{{
+                p.status
+              }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="register-section"
+          *ngIf="event.status === 'upcoming' || event.status === 'ongoing'"
+        >
+          <div class="success-msg" *ngIf="registerSuccess">
+            ✅ Inscrição realizada com sucesso! Você receberá uma confirmação em
+            breve.
+          </div>
+
+          <div *ngIf="!showRegisterForm && !registerSuccess">
+            <button
+              (click)="showRegisterForm = true"
+              class="btn btn-primary btn-lg"
+              [disabled]="spotsLeft === 0"
+            >
+              {{ spotsLeft === 0 ? "Evento Lotado" : "Inscrever-se no Evento" }}
+            </button>
+          </div>
+
+          <div
+            class="register-form"
+            *ngIf="showRegisterForm && !registerSuccess"
+          >
+            <h2>Inscrição no Evento</h2>
+            <form [formGroup]="registerForm" (ngSubmit)="submitRegister()">
+              <div class="form-group">
+                <label>Nome completo *</label>
+                <input
+                  type="text"
+                  formControlName="name"
+                  placeholder="Seu nome completo"
+                  [class.error]="registerSubmitted && rf['name'].errors"
+                />
+                <span
+                  class="error-msg"
+                  *ngIf="registerSubmitted && rf['name'].errors?.['required']"
+                  >Nome é obrigatório</span
+                >
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>E-mail *</label>
+                  <input
+                    type="email"
+                    formControlName="email"
+                    placeholder="seu@email.com"
+                    [class.error]="registerSubmitted && rf['email'].errors"
+                  />
+                  <span
+                    class="error-msg"
+                    *ngIf="registerSubmitted && rf['email'].errors"
+                    >E-mail inválido</span
+                  >
+                </div>
+                <div class="form-group">
+                  <label>Telefone *</label>
+                  <input
+                    type="tel"
+                    formControlName="phone"
+                    placeholder="(11) 99999-9999"
+                    [class.error]="registerSubmitted && rf['phone'].errors"
+                  />
+                  <span
+                    class="error-msg"
+                    *ngIf="registerSubmitted && rf['phone'].errors"
+                    >Telefone é obrigatório</span
+                  >
+                </div>
+              </div>
+              <div class="form-actions">
+                <button
+                  type="button"
+                  (click)="showRegisterForm = false"
+                  class="btn btn-outline"
+                >
+                  Cancelar
+                </button>
+                <button type="submit" class="btn btn-primary">
+                  Confirmar Inscrição
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <aside class="detail-sidebar">
+        <div class="sidebar-card">
+          <h3>Detalhes</h3>
+
+          <div class="detail-item">
+            <span class="detail-icon">📅</span>
+            <div>
+              <strong>Data</strong>
+              <span>{{ event.date | date: "dd/MM/yyyy" }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <span class="detail-icon">🕐</span>
+            <div>
+              <strong>Horário</strong>
+              <span>{{ event.time }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <span class="detail-icon">📍</span>
+            <div>
+              <strong>Local</strong>
+              <span>{{ event.location }}</span>
+              <small>{{ event.address }}</small>
+            </div>
+          </div>
+          <div class="detail-item">
+            <span class="detail-icon">💰</span>
+            <div>
+              <strong>Valor</strong>
+              <span class="price" [class.free]="event.price === 0">
+                {{ event.price === 0 ? "Gratuito" : "R$ " + event.price }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <h3>Vagas</h3>
+          <div class="capacity-info">
+            <div class="capacity-numbers">
+              <span class="registered">{{ event.registeredCount }}</span>
+              <span class="separator">/</span>
+              <span class="total">{{ event.capacity }}</span>
+            </div>
+            <span class="spots-left" [class.critical]="spotsLeft <= 10">
+              {{ spotsLeft }} vagas restantes
+            </span>
+          </div>
+          <div class="progress-bar lg">
+            <div
+              class="progress-fill"
+              [style.width.%]="occupancyPercent()"
+              [class.warning]="occupancyPercent() >= 80"
+              [class.danger]="occupancyPercent() >= 95"
+            ></div>
+          </div>
+          <p class="occupancy-pct">{{ occupancyPercent() }}% preenchido</p>
+
+          <a
+            [routerLink]="['/eventos', event.id, 'participantes']"
+            class="btn btn-outline btn-full"
+            style="margin-top: 1rem"
+          >
+            Ver participantes
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</ng-container>
