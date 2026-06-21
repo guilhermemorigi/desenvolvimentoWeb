@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRUD Eventos</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #4f46e5;
+      color: white;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 1.4rem; font-weight: 700; }
+    header span { font-size: 0.9rem; opacity: .75; }
+
+    main { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    /* Toast */
+    #toast {
+      position: fixed; top: 1.25rem; right: 1.25rem; z-index: 999;
+      padding: .75rem 1.25rem; border-radius: 8px; font-size: .9rem;
+      color: white; opacity: 0; transition: opacity .3s;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; }
+    #toast.success { background: #22c55e; }
+    #toast.error   { background: #ef4444; }
+
+    /* Form card */
+    #form-section {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      padding: 1.75rem;
+      margin-bottom: 1.75rem;
+      display: none;
+    }
+    #form-section.open { display: block; }
+    #form-section h2 {
+      font-size: 1.1rem; font-weight: 600;
+      margin-bottom: 1.25rem; color: #4f46e5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    label { display: block; font-size: .8rem; font-weight: 600; margin-bottom: .35rem; color: #475569; }
+
+    input, select, textarea {
+      width: 100%; padding: .55rem .75rem;
+      border: 1.5px solid #e2e8f0; border-radius: 8px;
+      font-size: .9rem; color: #1e293b;
+      transition: border-color .2s;
+      background: #f8fafc;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: #4f46e5; background: white;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .form-actions {
+      display: flex; gap: .75rem; justify-content: flex-end;
+      margin-top: 1.25rem;
+    }
+
+    button {
+      cursor: pointer; border: none; border-radius: 8px;
+      font-size: .875rem; font-weight: 600; padding: .55rem 1.25rem;
+      transition: background .2s, transform .1s;
+    }
+    button:active { transform: scale(.97); }
+
+    .btn-primary   { background: #4f46e5; color: white; }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-secondary { background: #e2e8f0; color: #475569; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success   { background: #22c55e; color: white; }
+    .btn-success:hover { background: #16a34a; }
+    .btn-danger    { background: #fee2e2; color: #dc2626; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-edit      { background: #ede9fe; color: #4f46e5; }
+    .btn-edit:hover { background: #ddd6fe; }
+    .btn-sm { padding: .35rem .75rem; font-size: .8rem; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 1rem;
+      flex-wrap: wrap; gap: .75rem;
+    }
+    .toolbar h2 { font-size: 1.1rem; font-weight: 600; }
+
+    /* Table card */
+    .card {
+      background: white; border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    thead th {
+      background: #f8fafc; padding: .85rem 1rem;
+      text-align: left; font-weight: 600; font-size: .78rem;
+      text-transform: uppercase; letter-spacing: .04em; color: #64748b;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+    tbody td { padding: .85rem 1rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+
+    .actions { display: flex; gap: .5rem; }
+
+    /* Badges */
+    .badge {
+      display: inline-block; padding: .2rem .6rem;
+      border-radius: 999px; font-size: .72rem; font-weight: 600;
+    }
+    .badge-upcoming  { background: #dbeafe; color: #1d4ed8; }
+    .badge-ongoing   { background: #dcfce7; color: #15803d; }
+    .badge-completed { background: #f1f5f9; color: #475569; }
+    .badge-cancelled { background: #fee2e2; color: #dc2626; }
+
+    .badge-tecnologia { background: #ede9fe; color: #6d28d9; }
+    .badge-musica     { background: #fce7f3; color: #be185d; }
+    .badge-esportes   { background: #dcfce7; color: #15803d; }
+    .badge-educacao   { background: #dbeafe; color: #1d4ed8; }
+    .badge-negocios   { background: #fef3c7; color: #92400e; }
+    .badge-cultura    { background: #ffedd5; color: #c2410c; }
+    .badge-outros     { background: #f1f5f9; color: #475569; }
+
+    #empty-row td { text-align: center; color: #94a3b8; padding: 3rem 1rem; }
+
+    @media (max-width: 700px) {
+      table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>CRUD Eventos</h1>
+  <span>PostgreSQL + Node.js + Express</span>
+</header>
+
+<main>
+  <div id="toast"></div>
+
+  <!-- Formulário -->
+  <section id="form-section">
+    <h2 id="form-title">Novo Evento</h2>
+    <form id="event-form">
+      <input type="hidden" id="event-id" />
+      <div class="form-grid">
+        <div class="full">
+          <label for="title">Título *</label>
+          <input type="text" id="title" placeholder="Nome do evento" required />
+        </div>
+        <div class="full">
+          <label for="description">Descrição</label>
+          <textarea id="description" placeholder="Descreva o evento..."></textarea>
+        </div>
+        <div>
+          <label for="date">Data *</label>
+          <input type="date" id="date" required />
+        </div>
+        <div>
+          <label for="location">Local *</label>
+          <input type="text" id="location" placeholder="Local do evento" required />
+        </div>
+        <div>
+          <label for="category">Categoria</label>
+          <select id="category">
+            <option value="tecnologia">Tecnologia</option>
+            <option value="musica">Música</option>
+            <option value="esportes">Esportes</option>
+            <option value="educacao">Educação</option>
+            <option value="negocios">Negócios</option>
+            <option value="cultura">Cultura</option>
+            <option value="outros">Outros</option>
+          </select>
+        </div>
+        <div>
+          <label for="capacity">Capacidade</label>
+          <input type="number" id="capacity" min="0" value="0" />
+        </div>
+        <div>
+          <label for="price">Preço (R$)</label>
+          <input type="number" id="price" min="0" step="0.01" value="0" />
+        </div>
+        <div>
+          <label for="status">Status</label>
+          <select id="status">
+            <option value="upcoming">Em breve</option>
+            <option value="ongoing">Em andamento</option>
+            <option value="completed">Concluído</option>
+            <option value="cancelled">Cancelado</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" onclick="closeForm()">Cancelar</button>
+        <button type="submit" class="btn-success" id="submit-btn">Salvar Evento</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Tabela -->
+  <div class="toolbar">
+    <h2>Eventos cadastrados</h2>
+    <button class="btn-primary" onclick="openForm()">+ Novo Evento</button>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Título</th>
+          <th>Data</th>
+          <th>Local</th>
+          <th>Categoria</th>
+          <th>Capacidade</th>
+          <th>Preço</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        <tr id="empty-row"><td colspan="9">Carregando...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+  const API = '/api/events';
+
+  const statusLabels = {
+    upcoming:  'Em breve',
+    ongoing:   'Em andamento',
+    completed: 'Concluído',
+    cancelled: 'Cancelado',
+  };
+
+  const categoryLabels = {
+    tecnologia: 'Tecnologia',
+    musica:     'Música',
+    esportes:   'Esportes',
+    educacao:   'Educação',
+    negocios:   'Negócios',
+    cultura:    'Cultura',
+    outros:     'Outros',
+  };
+
+  // ---- Toast ----
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `show ${type}`;
+    setTimeout(() => t.className = '', 3000);
+  }
+
+  // ---- Carregar tabela ----
+  async function loadEvents() {
+    const tbody = document.getElementById('table-body');
+    try {
+      const res = await fetch(API);
+      const events = await res.json();
+
+      if (!events.length) {
+        tbody.innerHTML = '<tr id="empty-row"><td colspan="9">Nenhum evento cadastrado.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = events.map(e => `
+        <tr>
+          <td>${e.id}</td>
+          <td><strong>${e.title}</strong></td>
+          <td>${formatDate(e.date)}</td>
+          <td>${e.location}</td>
+          <td><span class="badge badge-${e.category}">${categoryLabels[e.category] || e.category}</span></td>
+          <td>${e.capacity}</td>
+          <td>${formatPrice(e.price)}</td>
+          <td><span class="badge badge-${e.status}">${statusLabels[e.status] || e.status}</span></td>
+          <td>
+            <div class="actions">
+              <button class="btn-edit btn-sm" onclick="editEvent(${e.id})">Editar</button>
+              <button class="btn-danger btn-sm" onclick="deleteEvent(${e.id}, '${e.title.replace(/'/g, "\\'")}')">Excluir</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    } catch {
+      tbody.innerHTML = '<tr id="empty-row"><td colspan="9">Erro ao carregar eventos.</td></tr>';
+    }
+  }
+
+  // ---- Formulário ----
+  function openForm(resetId = true) {
+    const section = document.getElementById('form-section');
+    section.classList.add('open');
+    if (resetId) {
+      document.getElementById('event-form').reset();
+      document.getElementById('event-id').value = '';
+      document.getElementById('form-title').textContent = 'Novo Evento';
+      document.getElementById('submit-btn').textContent = 'Salvar Evento';
+    }
+    section.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function closeForm() {
+    document.getElementById('form-section').classList.remove('open');
+    document.getElementById('event-form').reset();
+    document.getElementById('event-id').value = '';
+  }
+
+  async function editEvent(id) {
+    try {
+      const res = await fetch(`${API}/${id}`);
+      const e = await res.json();
+
+      document.getElementById('event-id').value   = e.id;
+      document.getElementById('title').value       = e.title;
+      document.getElementById('description').value = e.description || '';
+      document.getElementById('date').value        = e.date?.split('T')[0] || '';
+      document.getElementById('location').value    = e.location;
+      document.getElementById('category').value    = e.category;
+      document.getElementById('capacity').value    = e.capacity;
+      document.getElementById('price').value       = e.price;
+      document.getElementById('status').value      = e.status;
+
+      document.getElementById('form-title').textContent  = 'Editar Evento';
+      document.getElementById('submit-btn').textContent  = 'Atualizar Evento';
+
+      openForm(false);
+    } catch {
+      showToast('Erro ao carregar evento.', 'error');
+    }
+  }
+
+  async function deleteEvent(id, title) {
+    if (!confirm(`Excluir "${title}"? Esta ação não pode ser desfeita.`)) return;
+    try {
+      const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+      if (res.status === 204) {
+        showToast('Evento excluído com sucesso.');
+        loadEvents();
+      } else {
+        showToast('Erro ao excluir evento.', 'error');
+      }
+    } catch {
+      showToast('Erro ao excluir evento.', 'error');
+    }
+  }
+
+  // ---- Submit ----
+  document.getElementById('event-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const id = document.getElementById('event-id').value;
+    const body = {
+      title:       document.getElementById('title').value,
+      description: document.getElementById('description').value,
+      date:        document.getElementById('date').value,
+      location:    document.getElementById('location').value,
+      category:    document.getElementById('category').value,
+      capacity:    Number(document.getElementById('capacity').value),
+      price:       Number(document.getElementById('price').value),
+      status:      document.getElementById('status').value,
+    };
+
+    const method = id ? 'PUT' : 'POST';
+    const url    = id ? `${API}/${id}` : API;
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      if (res.ok) {
+        showToast(id ? 'Evento atualizado!' : 'Evento criado!');
+        closeForm();
+        loadEvents();
+      } else {
+        const err = await res.json();
+        showToast(err.message || 'Erro ao salvar.', 'error');
+      }
+    } catch {
+      showToast('Erro ao conectar com o servidor.', 'error');
+    }
+  });
+
+  // ---- Helpers ----
+  function formatDate(d) {
+    if (!d) return '-';
+    return new Date(d).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+  }
+
+  function formatPrice(p) {
+    return Number(p).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  // Init
+  loadEvents();
+</script>
+</body>
+</html>

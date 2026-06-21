@@ -41,6 +41,10 @@ export class EventListComponent implements OnInit {
   constructor(private eventService: EventService) {}
 
   ngOnInit(): void {
+    this.loadEvents();
+  }
+
+  loadEvents(): void {
     this.eventService.getEvents().subscribe((events) => {
       this.allEvents = events;
       this.applyFilters();
@@ -75,7 +79,7 @@ export class EventListComponent implements OnInit {
 
   deleteEvent(id: number, title: string): void {
     if (confirm(`Deseja excluir o evento "${title}"?`)) {
-      this.eventService.deleteEvent(id);
+      this.eventService.deleteEvent(id).subscribe(() => this.loadEvents());
     }
   }
 }

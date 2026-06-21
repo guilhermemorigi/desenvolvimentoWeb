@@ -25,6 +25,7 @@ export class ParticipantListComponent implements OnInit {
   event: Event | null = null;
   participants: Participant[] = [];
   filtered: Participant[] = [];
+  eventId!: number;
 
   search = '';
   statusFilter = '';
@@ -40,13 +41,7 @@ export class ParticipantListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.event = this.eventService.getEventById(id) ?? null;
-
-    this.participantService.getByEvent(id).subscribe((p) => {
-      this.participants = p;
-      this.applyFilters();
-    });
+    this.eventId = Number(this.route.snapshot.paramMap.get('id'));
 
     this.registerForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
@@ -54,8 +49,20 @@ export class ParticipantListComponent implements OnInit {
       phone: ['', Validators.required],
     });
 
-    this.eventService.getEvents().subscribe((events) => {
-      this.event = events.find((e) => e.id === id) ?? null;
+    this.loadEvent();
+    this.loadParticipants();
+  }
+
+  private loadEvent(): void {
+    this.eventService
+      .getEventById(this.eventId)
+      .subscribe((event) => (this.event = event));
+  }
+
+  private loadParticipants(): void {
+    this.participantService.getByEvent(this.eventId).subscribe((p) => {
+      this.participants = p;
+      this.applyFilters();
     });
   }
 
@@ -77,22 +84,32 @@ export class ParticipantListComponent implements OnInit {
   submitRegister(): void {
     this.formSubmitted = true;
     if (this.registerForm.invalid || !this.event) return;
-    this.participantService.register({
-      ...this.registerForm.value,
-      eventId: this.event.id,
-    });
-    this.registerForm.reset();
-    this.formSubmitted = false;
-    this.showForm = false;
+
+    this.participantService
+      .register({ ...this.registerForm.value, eventId: this.event.id })
+      .subscribe({
+        next: () => {
+          this.registerForm.reset();
+          this.formSubmitted = false;
+          this.showForm = false;
+          this.loadParticipants();
+          this.loadEvent();
+        },
+      });
   }
 
   updateStatus(id: number, status: Participant['status']): void {
-    this.participantService.updateStatus(id, status);
+    this.participantService.updateStatus(id, status).subscribe(() => {
+      this.loadParticipants();
+    });
   }
 
   remove(id: number, name: string): void {
     if (confirm(`Remover "${name}" da lista?`)) {
-      this.participantService.remove(id);
+      this.participantService.remove(id).subscribe(() => {
+        this.loadParticipants();
+        this.loadEvent();
+      });
     }
   }
 

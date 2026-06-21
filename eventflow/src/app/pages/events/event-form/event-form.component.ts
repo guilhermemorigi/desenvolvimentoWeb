@@ -55,12 +55,10 @@ export class EventFormComponent implements OnInit {
     if (id && id !== 'novo') {
       this.isEdit = true;
       this.eventId = Number(id);
-      const event = this.eventService.getEventById(this.eventId);
-      if (event) {
-        this.form.patchValue(event);
-      } else {
-        this.router.navigate(['/eventos']);
-      }
+      this.eventService.getEventById(this.eventId).subscribe({
+        next: (event) => this.form.patchValue(event),
+        error: () => this.router.navigate(['/eventos']),
+      });
     }
   }
 
@@ -74,11 +72,13 @@ export class EventFormComponent implements OnInit {
 
     const value = this.form.value;
     if (this.isEdit && this.eventId) {
-      this.eventService.updateEvent(this.eventId, value);
-      this.router.navigate(['/eventos', this.eventId]);
+      this.eventService
+        .updateEvent(this.eventId, value)
+        .subscribe((event) => this.router.navigate(['/eventos', event.id]));
     } else {
-      const created = this.eventService.createEvent(value);
-      this.router.navigate(['/eventos', created.id]);
+      this.eventService
+        .createEvent(value)
+        .subscribe((event) => this.router.navigate(['/eventos', event.id]));
     }
   }
 }

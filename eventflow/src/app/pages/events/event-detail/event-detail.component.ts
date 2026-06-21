@@ -45,15 +45,6 @@ export class EventDetailComponent implements OnInit {
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.event = this.eventService.getEventById(id) ?? null;
-    if (!this.event) {
-      this.router.navigate(['/eventos']);
-      return;
-    }
-
-    this.participantService
-      .getByEvent(id)
-      .subscribe((p) => (this.participants = p));
 
     this.registerForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
@@ -61,9 +52,21 @@ export class EventDetailComponent implements OnInit {
       phone: ['', Validators.required],
     });
 
-    this.eventService.getEvents().subscribe((events) => {
-      this.event = events.find((e) => e.id === id) ?? null;
+    this.loadEvent(id);
+    this.loadParticipants(id);
+  }
+
+  private loadEvent(id: number): void {
+    this.eventService.getEventById(id).subscribe({
+      next: (event) => (this.event = event),
+      error: () => this.router.navigate(['/eventos']),
     });
+  }
+
+  private loadParticipants(eventId: number): void {
+    this.participantService
+      .getByEvent(eventId)
+      .subscribe((p) => (this.participants = p));
   }
 
   get rf() {
@@ -84,17 +87,21 @@ export class EventDetailComponent implements OnInit {
     this.registerSubmitted = true;
     if (this.registerForm.invalid || !this.event) return;
 
-    this.participantService.register({
-      ...this.registerForm.value,
-      eventId: this.event.id,
-    });
-    this.registerSuccess = true;
-    this.registerForm.reset();
-    this.registerSubmitted = false;
-    setTimeout(() => {
-      this.registerSuccess = false;
-      this.showRegisterForm = false;
-    }, 3000);
+    this.participantService
+      .register({ ...this.registerForm.value, eventId: this.event.id })
+      .subscribe({
+        next: () => {
+          this.registerSuccess = true;
+          this.registerForm.reset();
+          this.registerSubmitted = false;
+          this.loadParticipants(this.event!.id);
+          this.loadEvent(this.event!.id);
+          setTimeout(() => {
+            this.registerSuccess = false;
+            this.showRegisterForm = false;
+          }, 3000);
+        },
+      });
   }
 
   deleteEvent(): void {
@@ -104,8 +111,9 @@ export class EventDetailComponent implements OnInit {
         `Deseja excluir "${this.event.title}"? Esta ação não pode ser desfeita.`,
       )
     ) {
-      this.eventService.deleteEvent(this.event.id);
-      this.router.navigate(['/eventos']);
+      this.eventService
+        .deleteEvent(this.event.id)
+        .subscribe(() => this.router.navigate(['/eventos']));
     }
   }
 }
